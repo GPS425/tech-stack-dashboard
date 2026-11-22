@@ -252,6 +252,10 @@ public class PostingController {
                   .distinct()
                   .toList();
 
+        if(mySkillNames.size() > 50){
+            throw new ApiException(400, "INVALID_PARAMETER", "mySkills는 최대 50개입니다: " + mySkillNames.size());
+        }
+
         Set<Integer> mySkillIds = mySkillNames.isEmpty() ? Set.of()
                 : trendRepository.findSkillsByAlias(mySkillNames).stream()
                   .map(m -> m.skillId())

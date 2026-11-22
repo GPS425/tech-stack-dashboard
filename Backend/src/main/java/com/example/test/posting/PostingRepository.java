@@ -15,9 +15,9 @@ public interface PostingRepository extends JpaRepository<Posting, Long> {
 
     // LIKE 패턴의 % _ 는 컨트롤러가 ! 로 이스케이프한다(ESCAPE '!'). 빈 조건은 '%' 그대로 와서 앞의 비교로 건너뛴다
     // 정렬은 Pageable 의 Sort 가 아니라 이 ORDER BY 로 한다(deadline 의 "지난 마감일은 맨 뒤"를 Sort 로 못 나타냄)
-    //   latest  : postedOn 최신순(없으면 뒤), 같으면 postingId 큰 순
+    //   latest  : 접수 시작일(postedOn) 최신순. 아직 접수가 시작되지 않은 공고(미래 시작일)와 시작일이 없는 공고는 뒤로, 같으면 postingId 큰 순
     //   deadline: 마감일 있음(오늘 포함, 가까운 순) → 마감일 없음 → 마감일 지남, 그 안에서는 latest 와 같은 동률 규칙
-    //   matching: 일치율(내 기술 ∩ 공고 활성 기술 ÷ 공고 활성 기술) 높은 순, 같으면 latest 와 같은 동률 규칙
+    //   matching: 일치율(내 기술 ∩ 공고 활성 기술 ÷ 공고 활성 기술) 높은 순 → 일치한 기술 수 많은 순, 같으면 latest 와 같은 동률 규칙
     @EntityGraph(attributePaths = "company")
     @Query(value = "select p from Posting p where p.closed = 0 "
             + "and (:allJobs = true or exists (select 1 from p.jobIds j where j in :jobIds)) "

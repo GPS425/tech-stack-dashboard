@@ -41,6 +41,7 @@ public class JobSkillController {
         String calcDate = stat == null ? null : stat.calcDate();
         int jobTotal = stat == null ? 0 : stat.jobTotal();
 
+        // 최근 통계의 평균 공고 수가 100건 미만이면 smallSample 은 true (평균 자료가 없으면 이번 공고 수로 판단)
         Double avgTotal = repository.findAvgJobTotal(jobId);
         boolean smallSample = avgTotal == null ? jobTotal < 100 : avgTotal < 100;
 
@@ -48,7 +49,7 @@ public class JobSkillController {
                 ? repository.findTopSkillsByCount(jobId)
                 : repository.findTopSkills(jobId, limit);
 
-        // 응답 조립. 최근 통계의 평균 공고 수가 100건 미만이면 smallSample 은 true (평균 자료가 없으면 이번 공고 수로 판단)
+        // 응답 조립
         return ResponseEntity.ok(
                 new JobSkillResponse(jobId, name, calcDate, jobTotal, smallSample, items)
         );
